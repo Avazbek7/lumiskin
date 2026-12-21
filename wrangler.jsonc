@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lumiskin",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "rules": [
+    { "type": "Text", "globs": ["**/*.html", "**/*.webmanifest", "**/*.txt"], "fallthrough": false },
+    { "type": "Data", "globs": ["**/*.png", "**/*.jpg"], "fallthrough": false }
+  ],
+  "version_metadata": { "binding": "VERSION" },
+  "ai": { "binding": "AI" },
+  "ratelimits": [{ "name": "PER_VISITOR", "namespace_id": "7305", "simple": { "limit": 8, "period": 60 } }],
+  "durable_objects": { "bindings": [{ "name": "DAILY", "class_name": "DailyCounter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DailyCounter"] }]
+}

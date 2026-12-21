@@ -3,8 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LumiSkin</title>
-<meta name="claude:search" content="LumiSkin is a bright pink and lime skincare page led by Lumi, a fluffy pink kitten that gives tips and answers skin questions with AI. A person adds a selfie and gets an approximate reading of shine, tone evenness and texture, computed on the device, plus a morning and evening routine. It also has a tappable face map, a true-or-myth game, a daily care checklist and dermatologist tips. Available in Russian, Kyrgyz and English.">
+<title>LumiSkin: уход за кожей с котёнком Луми</title>
+<meta name="description" content="Яркий сайт об уходе за кожей: примерный разбор селфи, план на утро и вечер, карта лица и ИИ-котёнок Луми.">
+<meta name="theme-color" content="#ff4d97">
+<link rel="canonical" href="https://lumiskin.avazbek-madrakhimovv.workers.dev/">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LumiSkin">
+<meta property="og:title" content="LumiSkin: узнай свою кожу по одному селфи">
+<meta property="og:description" content="Яркий сайт об уходе за кожей: примерный разбор селфи, план на утро и вечер, карта лица и ИИ-котёнок Луми.">
+<meta property="og:url" content="https://lumiskin.avazbek-madrakhimovv.workers.dev/">
+<meta property="og:image" content="https://lumiskin.avazbek-madrakhimovv.workers.dev/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@800&display=swap">
 <style>
@@ -1428,16 +1442,20 @@ return [c(shine/sn/.15),c(sd/.04),c((tex/tn-.008)/.035),c(st/Math.max(nt,1)/.15)
 function run(scroll){result=null;draw();const r=analyze();if(!r){$("manual").open=true;$("go").hidden=false;render();return err("noSkin")}err("");$("go").hidden=true;result=r;render();if(scroll)$("res").scrollIntoView({behavior:"smooth"})}
 $("go").onclick=()=>run(true);
 document.querySelectorAll("#lang button").forEach(b=>b.onclick=()=>{lang=b.dataset.l;store("l",lang);render()});
-// AI chat: works only where the page can ask Claude; otherwise the button stays hidden.
+// AI chat: Claude inside claude.ai, the site's own server (src/worker.js) everywhere else.
 const RULES="You are Lumi, a gentle, fluffy pink kitten who gives skincare advice on LumiSkin. Sound warm, tender and informal (in Russian use ты, not вы), with a rare meow and no emoji overload. Talk about yourself in the feminine form. Answer only skin and skincare questions, briefly, in plain text without markdown, in the language of the question. Base advice on mainstream dermatology such as American Academy of Dermatology guidance: gentle cleansing, moisturizing, daily broad-spectrum SPF 30+, no harsh scrubbing, introduce one new product at a time. Do not diagnose, do not prescribe medicines or doses, and do not name brands. For pain, spreading rash, severe acne, changing or bleeding moles, allergic swelling, pregnancy or a child's skin, tell the person to see a doctor, urgently if breathing or face swelling is involved. Say when you are unsure.";
 let ai=null,busy=false;const history=[];
-Promise.resolve(window.claude?.use?.("sample")).then(x=>{if(x){ai=x;$("open").hidden=false;$("open2").hidden=false}}).catch(()=>{});
+const API=(location.hostname.endsWith("github.io")?"https://lumiskin.avazbek-madrakhimovv.workers.dev":"")+"/api/chat";
+const site=async m=>{const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(m.length>1?{lang,messages:m.slice(2)}:{lang,tip:true}),signal:AbortSignal.timeout(45000)});if(!r.ok)throw{code:r.status===429?"limit":"fail"};return r.json()};
+const wake=x=>{ai=x;$("open").hidden=false;$("open2").hidden=false};
+if(window.claude)Promise.resolve(window.claude.use?.("sample")).then(x=>x&&wake(x)).catch(()=>{});
+else if(location.protocol.startsWith("http")){const add={ru:" Сообщения обрабатывает Cloudflare, сайт их не сохраняет. Не пиши личные данные.",ky:" Билдирүүлөрдү Cloudflare иштетет, сайт аларды сактабайт. Жеке маалымат жазбаңыз.",en:" Messages are processed by Cloudflare and this site doesn't store them. Don't share personal details."},lim={ru:"Мяу, мне нужно передохнуть. Напиши мне чуть позже.",ky:"Мяу, бир аз эс алайын. Кийинчерээк жазыңыз.",en:"Meow, I need a little rest. Write to me again later."};for(const l in add){T[l].aiNote+=add[l];T[l].lim=lim[l]}wake(site)}
 $("open").onclick=$("open2").onclick=()=>$("chat").showModal();$("close").onclick=()=>$("chat").close();
 function bubble(text,me){const p=document.createElement("div");p.className="msg"+(me?" u":"");p.textContent=text;$("log").append(p);p.scrollIntoView({block:"end"});return p}
 $("ask").onsubmit=async e=>{e.preventDefault();const q=$("q").value.trim();if(!q||busy||!ai)return;busy=true;$("q").value="";bubble(q,true);const a=bubble(T[lang].wait);
 const turns=[...history.slice(-6),{role:"user",content:q}];
 try{const r=await ai([{role:"user",content:RULES},{role:"assistant",content:"OK."},...turns],{cache:false,onText:({text})=>{a.textContent=text}});a.textContent=r.text;history.push({role:"user",content:q},{role:"assistant",content:r.text})}
-catch(x){a.textContent=T[lang].fail;if(x&&x.code==="not_granted"){$("chat").close();$("open").hidden=true;$("open2").hidden=true}}
+catch(x){a.textContent=x&&x.code==="limit"?T[lang].lim:T[lang].fail;if(x&&x.code==="not_granted"){$("chat").close();$("open").hidden=true;$("open2").hidden=true}}
 busy=false;a.scrollIntoView({block:"end"})};
 render();
 </script>
