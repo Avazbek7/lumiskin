@@ -178,7 +178,7 @@ h3{font-size:1.25rem;margin-bottom:8px}
 .pg svg,.ft svg{width:76px;height:76px;align-self:flex-end;fill:var(--pink)}.bf svg{width:46%;fill:#ffb3d1}
 .bw{min-width:0}.bc{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:22px;font-weight:800;font-variant-numeric:tabular-nums}.bc .btn{width:58px;padding:0}.bc .btn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3.500;stroke-linecap:round;stroke-linejoin:round}.bc .btn:disabled{opacity:.4;cursor:default}
 @media(max-width:939px){.care{min-height:calc(100svh + 480px)}.care .dg{position:sticky;top:var(--st,0px)}}
-@media(max-width:619px){.bw{margin:0 -16px;padding:0 24px 0 16px;overflow:hidden}.book{margin-bottom:46px}}
+@media(max-width:619px){.bw{margin:0 -16px;padding:0 24px 40px 16px;margin-bottom:-40px;overflow:hidden}.book{margin-bottom:46px}}
 /* serum drop: a lens that magnifies what is under it */
 #lens{position:absolute;left:0;top:0;width:var(--ls);height:var(--ls);--ls:112px;margin:calc(var(--ls)/-2);border-radius:46% 54% 57% 43%/52% 44% 56% 48%;overflow:hidden;pointer-events:none;z-index:3;will-change:transform;isolation:isolate}
 #lens::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(38% 20% at 34% 17%,rgba(255,255,255,.95),transparent),radial-gradient(14% 8% at 70% 84%,rgba(255,255,255,.8),transparent),radial-gradient(closest-side,transparent 72%,rgba(255,255,255,.35) 90%,rgba(255,255,255,.85));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9),inset 10px 14px 24px rgba(255,255,255,.4),inset -10px -14px 26px rgba(150,10,80,.4)}
@@ -1607,7 +1607,10 @@ const rise=(q,o)=>document.querySelectorAll(q).forEach(e=>gsap.from(e,{y:70,dura
 rise(".band h2",{rotation:2,transformOrigin:"0 100%"});rise(".face",{y:110,rotation:-4});rise(".book",{y:110});rise(".tipday");
 for(const q of [".steps","#daily",".nums"])gsap.from(q+">*",{y:60,duration:.8,stagger:.1,ease:"back.out(1.5)",clearProps:"transform",scrollTrigger:{trigger:q,start:"top 92%",once:true}});
 ScrollTrigger.create({trigger:"#nl",start:"top 98%",once:true,onEnter:()=>document.querySelectorAll("[data-n]").forEach(e=>{const o={v:0};gsap.to(o,{v:+e.dataset.n,duration:1.6,ease:"power3.out",onUpdate:()=>e.textContent=Math.round(o.v)})})});
-gsap.from("#big i",{yPercent:90,rotation:12,stagger:.06,ease:"none",clearProps:"",scrollTrigger:{trigger:"footer",start:"top bottom",end:"bottom bottom",scrub:.5}});
+// the wordmark drops in once from above and always finishes, so it can never rest on the text below it
+const big=gsap.from("#big i",{yPercent:-60,rotation:10,opacity:0,stagger:.05,duration:.7,ease:"back.out(1.6)",clearProps:"all",paused:true}),bigIO=new IntersectionObserver(([e])=>{if(e.isIntersecting){bigIO.disconnect();big.play()}},{threshold:.2});bigIO.observe($("big"));
+// scroll effects are measured again whenever the page grows or shrinks (results, saved tips, language)
+let bh=document.body.offsetHeight,bt=0;new ResizeObserver(()=>{const h=document.body.offsetHeight;if(Math.abs(h-bh)<3)return;bh=h;clearTimeout(bt);bt=setTimeout(()=>ScrollTrigger.refresh(),200)}).observe(document.body);
 gsap.to(".vis",{y:60,ease:"none",scrollTrigger:{trigger:"#hero",start:"top top",end:"bottom top",scrub:true}});
 gsap.from(".pic",{scale:.6,rotation:-20,duration:1.1,ease:"back.out(1.6)"});
 if(fine){const v=document.querySelector(".pic"),rx=gsap.quickTo(v,"rotationX",{duration:.6}),ry=gsap.quickTo(v,"rotationY",{duration:.6});gsap.set(v,{transformPerspective:900});
