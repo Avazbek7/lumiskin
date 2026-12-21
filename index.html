@@ -6,7 +6,7 @@
 <title>LumiSkin: уход за кожей с котёнком Луми</title>
 <meta name="description" content="Яркий сайт об уходе за кожей: примерный разбор селфи, план на утро и вечер, карта лица и ИИ-котёнок Луми.">
 <meta name="theme-color" content="#ff4d97">
-<link rel="canonical" href="https://lumiskin.avazbek-madrakhimovv.workers.dev/">
+<!--address-->
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,8 +14,6 @@
 <meta property="og:site_name" content="LumiSkin">
 <meta property="og:title" content="LumiSkin: узнай свою кожу по одному селфи">
 <meta property="og:description" content="Яркий сайт об уходе за кожей: примерный разбор селфи, план на утро и вечер, карта лица и ИИ-котёнок Луми.">
-<meta property="og:url" content="https://lumiskin.avazbek-madrakhimovv.workers.dev/">
-<meta property="og:image" content="https://lumiskin.avazbek-madrakhimovv.workers.dev/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -1445,11 +1443,10 @@ document.querySelectorAll("#lang button").forEach(b=>b.onclick=()=>{lang=b.datas
 // AI chat: Claude inside claude.ai, the site's own server (src/worker.js) everywhere else.
 const RULES="You are Lumi, a gentle, fluffy pink kitten who gives skincare advice on LumiSkin. Sound warm, tender and informal (in Russian use ты, not вы), with a rare meow and no emoji overload. Talk about yourself in the feminine form. Answer only skin and skincare questions, briefly, in plain text without markdown, in the language of the question. Base advice on mainstream dermatology such as American Academy of Dermatology guidance: gentle cleansing, moisturizing, daily broad-spectrum SPF 30+, no harsh scrubbing, introduce one new product at a time. Do not diagnose, do not prescribe medicines or doses, and do not name brands. For pain, spreading rash, severe acne, changing or bleeding moles, allergic swelling, pregnancy or a child's skin, tell the person to see a doctor, urgently if breathing or face swelling is involved. Say when you are unsure.";
 let ai=null,busy=false;const history=[];
-const API=(location.hostname.endsWith("github.io")?"https://lumiskin.avazbek-madrakhimovv.workers.dev":"")+"/api/chat";
-const site=async m=>{const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(m.length>1?{lang,messages:m.slice(2)}:{lang,tip:true}),signal:AbortSignal.timeout(45000)});if(!r.ok)throw{code:r.status===429?"limit":"fail"};return r.json()};
+const site=async m=>{const r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(m.length>1?{lang,messages:m.slice(2)}:{lang,tip:true}),signal:AbortSignal.timeout(45000)});if(!r.ok)throw{code:r.status===429?"limit":"fail"};return r.json()};
 const wake=x=>{ai=x;$("open").hidden=false;$("open2").hidden=false};
 if(window.claude)Promise.resolve(window.claude.use?.("sample")).then(x=>x&&wake(x)).catch(()=>{});
-else if(location.protocol.startsWith("http")){const add={ru:" Сообщения обрабатывает Cloudflare, сайт их не сохраняет. Не пиши личные данные.",ky:" Билдирүүлөрдү Cloudflare иштетет, сайт аларды сактабайт. Жеке маалымат жазбаңыз.",en:" Messages are processed by Cloudflare and this site doesn't store them. Don't share personal details."},lim={ru:"Мяу, мне нужно передохнуть. Напиши мне чуть позже.",ky:"Мяу, бир аз эс алайын. Кийинчерээк жазыңыз.",en:"Meow, I need a little rest. Write to me again later."};for(const l in add){T[l].aiNote+=add[l];T[l].lim=lim[l]}wake(site)}
+else if(location.protocol.startsWith("http")&&!location.hostname.endsWith("github.io")){const add={ru:" Сообщения обрабатывает Cloudflare, сайт их не сохраняет. Не пиши личные данные.",ky:" Билдирүүлөрдү Cloudflare иштетет, сайт аларды сактабайт. Жеке маалымат жазбаңыз.",en:" Messages are processed by Cloudflare and this site doesn't store them. Don't share personal details."},lim={ru:"Мяу, мне нужно передохнуть. Напиши мне чуть позже.",ky:"Мяу, бир аз эс алайын. Кийинчерээк жазыңыз.",en:"Meow, I need a little rest. Write to me again later."};for(const l in add){T[l].aiNote+=add[l];T[l].lim=lim[l]}wake(site)}
 $("open").onclick=$("open2").onclick=()=>$("chat").showModal();$("close").onclick=()=>$("chat").close();
 function bubble(text,me){const p=document.createElement("div");p.className="msg"+(me?" u":"");p.textContent=text;$("log").append(p);p.scrollIntoView({block:"end"});return p}
 $("ask").onsubmit=async e=>{e.preventDefault();const q=$("q").value.trim();if(!q||busy||!ai)return;busy=true;$("q").value="";bubble(q,true);const a=bubble(T[lang].wait);

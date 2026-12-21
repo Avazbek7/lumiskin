@@ -5,7 +5,6 @@ import { page } from "./pages.js";
 
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const DAILY_LIMIT = 600; // answers per day for the whole site
-const FRIENDS = ["https://avazbek7.github.io"]; // other pages allowed to use the chat
 const LANGS = { ru: "Russian (use ты)", ky: "Kyrgyz (use polite Сиз)", en: "English" };
 
 const RULES = `You are Lumi, a gentle, fluffy pink kitten who gives skincare advice on the LumiSkin website. Many visitors are teenagers. Sound warm, tender and natural, with a rare meow and no emoji overload. Talk about yourself in the feminine form.
@@ -33,7 +32,7 @@ export default {
     if (url.pathname !== "/api/chat") return page(request, url, env.VERSION?.id);
 
     const origin = request.headers.get("origin") || "";
-    if (origin !== url.origin && !FRIENDS.includes(origin)) return new Response("Forbidden", { status: 403 });
+    if (origin !== url.origin) return new Response("Forbidden", { status: 403 });
     if (request.method === "OPTIONS")
       return new Response(null, { status: 204, headers: { "access-control-allow-origin": origin, "access-control-allow-methods": "POST", "access-control-allow-headers": "content-type", "access-control-max-age": "86400", vary: "origin" } });
     if (request.method !== "POST") return reply({ error: "method" }, 405, origin);

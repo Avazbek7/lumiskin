@@ -39,5 +39,7 @@ export function page(request, url, version) {
     headers.etag = `W/"${version}"`;
     if (request.headers.get("if-none-match")?.includes(version)) return new Response(null, { status: 304, headers });
   }
-  return new Response(request.method === "HEAD" ? null : body, { status: file ? 200 : 404, headers });
+  // link previews need full addresses, so they are filled in for whichever address the visitor used
+  const out = body === index ? index.replace("<!--address-->", `<link rel="canonical" href="${url.origin}/">\n<meta property="og:url" content="${url.origin}/">\n<meta property="og:image" content="${url.origin}/og.jpg">`) : body;
+  return new Response(request.method === "HEAD" ? null : out, { status: file ? 200 : 404, headers });
 }
